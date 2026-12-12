@@ -30,7 +30,10 @@ while [ "$#" -gt 0 ]; do
 done
 
 if [ "${with_tests}" -eq 0 ]; then
-    maven_args+=("-DskipTests")
+    # gmaf-mvr wires surefire's <skipTests> to its own skipUTs property, which
+    # overrides -DskipTests; without skipUTs its unit tests run (and one of them
+    # is timing-sensitive) even in a build that asked for no tests.
+    maven_args+=("-DskipTests" "-DskipUTs=true")
 fi
 
 if ! build_plan="$("${PYTHON}" "${SCRIPT_DIR}/pom-graph.py" --format=machine)"; then
