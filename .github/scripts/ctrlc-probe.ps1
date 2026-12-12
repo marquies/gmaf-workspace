@@ -3,6 +3,11 @@
 # gets one CTRL_C_EVENT after a few seconds, and reports whether it ended and
 # what it printed. Informational only.
 $ErrorActionPreference = 'Stop'
+# The runner starts jobs with Ctrl-C ignored, and that setting is inherited, so
+# even `ping -t` would shrug off the event. Restore normal Ctrl-C processing
+# here so the consoles started below behave like a student's terminal.
+Add-Type -Namespace W -Name Ctl -MemberDefinition '[DllImport("kernel32.dll")] public static extern bool SetConsoleCtrlHandler(System.IntPtr h, bool add);'
+[W.Ctl]::SetConsoleCtrlHandler([System.IntPtr]::Zero, $false) | Out-Null
 $work = Join-Path $PWD 'ctrlc-probe'
 New-Item -ItemType Directory -Force $work | Out-Null
 

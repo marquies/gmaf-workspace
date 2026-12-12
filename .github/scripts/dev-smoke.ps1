@@ -5,6 +5,11 @@
 #   4. press Ctrl-C in that console, i.e. send it a real CTRL_C_EVENT
 #   5. nothing may keep running or keep listening afterwards
 $ErrorActionPreference = 'Stop'
+# The runner starts jobs with Ctrl-C ignored, and that setting is inherited, so
+# even `ping -t` would shrug off the event. Restore normal Ctrl-C processing
+# here so the consoles started below behave like a student's terminal.
+Add-Type -Namespace W -Name Ctl -MemberDefinition '[DllImport("kernel32.dll")] public static extern bool SetConsoleCtrlHandler(System.IntPtr h, bool add);'
+[W.Ctl]::SetConsoleCtrlHandler([System.IntPtr]::Zero, $false) | Out-Null
 $ports = @{ 'REST' = 8242; 'SOAP' = 8481; 'web UI' = 3000 }
 $log = Join-Path $PWD 'dev.log'
 $failures = @()
