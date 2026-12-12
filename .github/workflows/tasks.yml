@@ -56,3 +56,9 @@ jobs:
         run: ls repos/gmaf-mvr-ui-public/target/*-executable.jar
 
       - run: mise run dev -- --help
+
+      - name: mise run dev starts, refuses a second copy, stops on Ctrl-C
+        if: runner.os == 'Windows'
+        shell: pwsh
+        timeout-minutes: 15
+        run: ./.github/scripts/dev-smoke.ps1
