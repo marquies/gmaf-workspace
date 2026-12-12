@@ -1,0 +1,21 @@
+# Diagnostic only: which layer swallows a console Ctrl-C on Windows.
+name: ctrl-c probe
+
+on:
+  push:
+    paths: ['.github/scripts/ctrlc-probe.ps1', '.github/workflows/ctrlc-probe.yml', 'scripts/**', 'mise.toml']
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: windows-latest
+    env:
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jdx/mise-action@v5
+        with:
+          install: false
+      - shell: pwsh
+        timeout-minutes: 10
+        run: ./.github/scripts/ctrlc-probe.ps1
