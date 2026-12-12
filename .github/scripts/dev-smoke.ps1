@@ -28,7 +28,7 @@ function Get-DevProcesses {
 # Start-Process gives cmd.exe a console of its own, like a terminal window.
 $runner = Join-Path $PWD 'dev-run.cmd'
 Set-Content -Path $runner -Encoding ascii -Value "@mise run dev > `"$log`" 2>&1"
-$dev = Start-Process -FilePath cmd.exe -ArgumentList '/c', "`"$runner`"" -PassThru -WindowStyle Minimized
+$dev = Start-Process powershell -ArgumentList '-NoProfile', '-File', (Join-Path $PSScriptRoot 'ctrlc-console.ps1'), $runner -PassThru -WindowStyle Minimized
 Write-Host "started mise run dev in console pid $($dev.Id)"
 
 # ---- 2. wait for every port ------------------------------------------------

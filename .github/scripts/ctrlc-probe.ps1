@@ -9,6 +9,7 @@ $ErrorActionPreference = 'Stop'
 Add-Type -Namespace W -Name Ctl -MemberDefinition '[DllImport("kernel32.dll")] public static extern bool SetConsoleCtrlHandler(System.IntPtr h, bool add);'
 [W.Ctl]::SetConsoleCtrlHandler([System.IntPtr]::Zero, $false) | Out-Null
 $work = Join-Path $PWD 'ctrlc-probe'
+$console = Join-Path $PSScriptRoot 'ctrlc-console.ps1'
 New-Item -ItemType Directory -Force $work | Out-Null
 
 # Probe tasks, loaded by mise automatically next to mise.toml.
@@ -64,7 +65,7 @@ foreach ($name in $cases.Keys) {
     $log = Join-Path $work "case$i.log"
     $cmdFile = Join-Path $work "case$i.cmd"
     Set-Content -Encoding ascii -Path $cmdFile -Value "@$($cases[$name]) > `"$log`" 2>&1"
-    $p = Start-Process cmd.exe -ArgumentList '/c', "`"$cmdFile`"" -PassThru -WindowStyle Minimized
+    $p = Start-Process powershell -ArgumentList '-NoProfile', '-File', $console, $cmdFile -PassThru -WindowStyle Minimized
     Start-Sleep -Seconds 8
     $tree = @(Get-Tree $p.Id)
     $before = @($tree | ForEach-Object { "$($_.Name)#$($_.ProcessId)" }) -join ' '
