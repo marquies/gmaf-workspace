@@ -57,7 +57,7 @@ jobs:
 
       - run: mise run dev -- --help
 
-      - name: mise run dev starts, refuses a second copy, stops on Ctrl-C
+      - name: mise run dev starts and refuses a second copy
         if: runner.os == 'Windows'
         shell: pwsh
         timeout-minutes: 15
