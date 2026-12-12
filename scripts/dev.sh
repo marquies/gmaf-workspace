@@ -91,7 +91,10 @@ if [ "${run_ui}" -eq 1 ]; then
     # and leaves you with an empty collection, which is easy to misread as the
     # config being ignored altogether.
     missing=""
-    collection_paths="$(config_value "${BASEDIR}/conf/gmaf.config" collectionPath)"
+    # conf/gmaf.local.config (git-ignored) overrides the shared defaults key by key.
+    collection_paths="$(config_value "${BASEDIR}/conf/gmaf.local.config" collectionPath)"
+    [ -n "${collection_paths}" ] \
+        || collection_paths="$(config_value "${BASEDIR}/conf/gmaf.config" collectionPath)"
     old_ifs="${IFS}"; IFS=','
     for value in ${collection_paths}; do
         IFS="${old_ifs}"
@@ -176,10 +179,11 @@ if [ "${run_ui}" -eq 1 ]; then
     echo "== GMAF-UI      $(basename "${UI_JAR}")"
     echo "   basedir      ${BASEDIR#"${WORKSPACE_ROOT}"/}  (conf/gmaf.config + data folders)"
     if [ -n "${missing}" ]; then
-        echo "   !! collection folder named in conf/gmaf.config does not exist:"
+        echo "   !! collection folder named in conf/gmaf(.local).config does not exist:"
         printf '%s' "${missing}" | sed 's/^/   /'
         echo "      GMAF logs 'path ... does not exist' and starts with an empty"
-        echo "      collection — point collectionPath at a folder that has assets."
+        echo "      collection — set collectionPath in conf/gmaf.local.config (git-ignored)"
+        echo "      to a folder that has assets."
     fi
     echo "   REST API     http://localhost:${REST_PORT}/gmaf/gmafApi"
     echo "   Swagger UI   http://localhost:${REST_PORT}/swagger-ui/index.html"
