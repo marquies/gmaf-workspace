@@ -49,8 +49,15 @@ while [ "$#" -gt 0 ]; do
 done
 
 port_owner() {
-    command -v lsof >/dev/null 2>&1 || return 1
-    lsof -ti "tcp:$1" -sTCP:LISTEN 2>/dev/null | head -1
+    if command -v lsof >/dev/null 2>&1; then
+        lsof -ti "tcp:$1" -sTCP:LISTEN 2>/dev/null | head -1
+    elif [ -n "${WINDIR:-}" ] && command -v netstat >/dev/null 2>&1; then
+        # Git Bash on Windows has no lsof; netstat -ano lists the owning PID.
+        netstat -ano -p tcp 2>/dev/null | tr -d '\r' \
+            | awk -v port=":$1" '$4 == "LISTENING" && substr($2, length($2) - length(port) + 1) == port { print $5; exit }'
+    else
+        return 1
+    fi
 }
 
 fail() { echo "!! $*" >&2; exit 1; }
@@ -144,6 +151,11 @@ cleanup() {
     exec 2>/dev/null
     for pid in "${UI_PID}" "${WEB_PID}"; do
         [ -n "${pid}" ] || continue
+        # Git Bash: java.exe and node.exe are native Windows processes that
+        # MSYS signals do not reach, so end the Windows process tree instead.
+        if [ -r "/proc/${pid}/winpid" ] && command -v taskkill >/dev/null 2>&1; then
+            taskkill //F //T //PID "$(cat "/proc/${pid}/winpid")" >/dev/null 2>&1
+        fi
         kill -TERM "-${pid}" 2>/dev/null || kill -TERM "${pid}" 2>/dev/null
     done
     sleep 1

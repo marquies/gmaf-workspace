@@ -33,8 +33,10 @@ while IFS='|' read -r name url kind branch desc; do
             (cd "${dest}" && mvn -q -ntp -DskipTests dependency:go-offline) \
                 || { echo "   !! maven dependency resolution failed in ${name}"; status=1; }
             if [ -f "${dest}/requirements.txt" ]; then
-                (cd "${dest}" && python3 -m venv .venv \
-                    && .venv/bin/pip install -q -r requirements.txt) \
+                # venv puts its executables in Scripts/ on Windows, bin/ elsewhere.
+                (cd "${dest}" && "${PYTHON}" -m venv .venv \
+                    && { [ -d .venv/Scripts ] && pip=.venv/Scripts/pip || pip=.venv/bin/pip; } \
+                    && "${pip}" install -q -r requirements.txt) \
                     || { echo "   !! python venv setup failed in ${name}"; status=1; }
             else
                 echo "   (no requirements.txt found; set up the Python/YOLO side manually, see its README)"

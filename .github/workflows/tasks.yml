@@ -1,0 +1,56 @@
+# Runs the mise tasks the way a student would, on every OS the install party
+# sees. Windows is the point: tasks go through cmd.exe there, the scripts need
+# Git Bash, and Git checks files out with CRLF unless .gitattributes says not to.
+name: mise tasks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  tasks:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Scripts are checked out with LF endings
+        shell: bash
+        run: |
+          if grep -l $'\r' scripts/*.sh scripts/*.py repos.txt mise.toml; then
+            echo "::error::CRLF line endings in the files above"; exit 1
+          fi
+
+      - uses: jdx/mise-action@v2
+
+      - name: Which bash would cmd.exe pick
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: where bash & where git & where python & where python3 & exit /b 0
+
+      - run: mise run list
+      - run: mise run clone
+      - run: mise run status
+      - run: mise run exec -- git log -1 --oneline
+      - run: mise run build-order
+      - run: mise run idea -- --dry-run
+
+      - name: mise run build
+        run: mise run build
+        env:
+          # GitHub sets CI=true, which makes react-scripts fail on lint
+          # warnings; students do not have it set.
+          CI: "false"
+
+      - name: GMAF-UI jar was built
+        shell: bash
+        run: ls repos/gmaf-mvr-ui-public/target/*-executable.jar
+
+      - run: mise run dev -- --help
+      - run: mise run clean -- --dry-run

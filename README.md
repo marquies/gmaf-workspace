@@ -14,6 +14,12 @@ and bootstrap each project into `./repos/<name>`.
 - [mise](https://mise.jdx.dev/getting-started.html) installed (`curl https://mise.run | sh`)
 - git
 
+On Windows, install [Git for Windows](https://git-scm.com/download/win): the tasks run
+their scripts with its Git Bash (found next to `git.exe`, never WSL's `bash.exe`), from
+PowerShell or cmd alike. If Git lives somewhere unusual, set `GMAF_BASH_EXE` to its
+`bin\bash.exe`. Clone this repo after installing Git so `.gitattributes` keeps the
+scripts' LF line endings.
+
 ## Quick start
 
 ```sh
