@@ -27,7 +27,7 @@ jobs:
             echo "::error::CRLF line endings in the files above"; exit 1
           fi
 
-      - uses: jdx/mise-action@v2
+      - uses: jdx/mise-action@v5
 
       - name: Which bash would cmd.exe pick
         if: runner.os == 'Windows'
@@ -40,6 +40,9 @@ jobs:
       - run: mise run exec -- git log -1 --oneline
       - run: mise run build-order
       - run: mise run idea -- --dry-run
+      # Before build: building gmaf-mvr leaves untracked graphcodes/*.gc files,
+      # after which clean (rightly) refuses and exits 1.
+      - run: mise run clean -- --dry-run
 
       - name: mise run build
         run: mise run build
@@ -53,4 +56,3 @@ jobs:
         run: ls repos/gmaf-mvr-ui-public/target/*-executable.jar
 
       - run: mise run dev -- --help
-      - run: mise run clean -- --dry-run
