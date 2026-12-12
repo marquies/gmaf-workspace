@@ -2,7 +2,7 @@
 java = "21"
 maven = "latest"
 node = "lts"
-python = "3.11"    # used by scripts/pom-graph.py; tasks call `python`, which mise provides on every OS
+python = "3.11"    # used by scripts/pom-graph.py and scripts/idea-project.py
 
 # Student mode: the public repos. Maintainers override these in
 # mise.maintainer.toml, loaded on top of this file when MISE_ENV=maintainer.
