@@ -116,7 +116,8 @@ Maven.
 ## Day-to-day commands
 
 ```sh
-mise run pull                       # git pull --ff-only everywhere
+mise run sync                       # update everything: workspace, new repos, git pull in each
+mise run pull                       # git pull --ff-only in the cloned repos only
 mise run status                     # git status -sb everywhere
 mise run exec -- git log -1 --oneline   # run any command in every cloned repo
 ```

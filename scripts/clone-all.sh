@@ -10,7 +10,7 @@ mkdir -p "${REPOS_DIR}"
 while IFS='|' read -r name url kind branch desc; do
     dest="${REPOS_DIR}/${name}"
     if [ -d "${dest}/.git" ]; then
-        echo "== ${name}: already cloned, skipping (run 'mise run pull' to update)"
+        echo "== ${name}: already cloned, skipping (run 'mise run sync' to update)"
         continue
     fi
     echo "== ${name}: cloning ${url} (${kind})"

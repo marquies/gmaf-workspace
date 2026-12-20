@@ -36,6 +36,7 @@ jobs:
 
       - run: mise run list
       - run: mise run clone
+      - run: mise run sync
       - run: mise run status
       - run: mise run exec -- git log -1 --oneline
       - run: mise run build-order
