@@ -30,13 +30,18 @@ while [ "$#" -gt 0 ]; do
 done
 
 if [ "${with_tests}" -eq 0 ]; then
-    maven_args+=("-DskipTests")
+    # gmaf-mvr wires surefire's <skipTests> to its own skipUTs property, which
+    # overrides -DskipTests; without skipUTs its unit tests run (and one of them
+    # is timing-sensitive) even in a build that asked for no tests.
+    maven_args+=("-DskipTests" "-DskipUTs=true")
 fi
 
-if ! build_plan="$(python3 "${SCRIPT_DIR}/pom-graph.py" --format=machine)"; then
+if ! build_plan="$("${PYTHON}" "${SCRIPT_DIR}/pom-graph.py" --format=machine)"; then
     echo "!! could not derive the build order from the pom.xml files"
     exit 1
 fi
+# A Windows Python writes CRLF; the stray \r would cling to the deps field.
+build_plan="${build_plan//$'\r'/}"
 
 if [ -z "${build_plan}" ]; then
     echo "Nothing to build — no repositories cloned yet (run 'mise run clone' first)."
@@ -44,7 +49,7 @@ if [ -z "${build_plan}" ]; then
 fi
 
 if [ "${dry_run}" -eq 1 ]; then
-    python3 "${SCRIPT_DIR}/pom-graph.py" --format=human
+    "${PYTHON}" "${SCRIPT_DIR}/pom-graph.py" --format=human
     exit 0
 fi
 

@@ -1,0 +1,9 @@
+# Git for Windows checks text out with CRLF by default; bash then chokes on
+# `$'\r': command not found` and `read` keeps a stray \r on the last field.
+*.sh   text eol=lf
+*.py   text eol=lf
+*.toml text eol=lf
+*.txt  text eol=lf
+*.md   text eol=lf
+# cmd.exe mis-parses labels and blocks in batch files with LF endings.
+*.cmd  text eol=crlf

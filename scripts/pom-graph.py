@@ -73,7 +73,7 @@ class Repo:
 
 def read_manifest():
     repos = []
-    for line in REPOS_FILE.read_text().splitlines():
+    for line in REPOS_FILE.read_text(encoding="utf-8").splitlines():
         line = line.strip()
         if not line or line.startswith("#"):
             continue
@@ -232,6 +232,9 @@ def topo_sort(repos):
 
 
 def main():
+    # build-all.sh parses the machine format line by line; on Windows Python
+    # would otherwise write CRLF and the console code page instead of UTF-8.
+    sys.stdout.reconfigure(encoding="utf-8", newline="\n")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--format", choices=("machine", "human"), default="machine")
     parser.add_argument(

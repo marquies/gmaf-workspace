@@ -14,3 +14,4 @@ MAVEN_ARGS = "-Dmaven.repo.local={{config_root}}/.m2-maintainer"
 [tasks.graph]
 description = "Build the code knowledge graph across the private repos (maintainer only)"
 run = "bash scripts/maintainer/graph.sh"
+run_windows = "scripts\\bash.cmd scripts/maintainer/graph.sh"

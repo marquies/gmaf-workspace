@@ -49,8 +49,15 @@ while [ "$#" -gt 0 ]; do
 done
 
 port_owner() {
-    command -v lsof >/dev/null 2>&1 || return 1
-    lsof -ti "tcp:$1" -sTCP:LISTEN 2>/dev/null | head -1
+    if command -v lsof >/dev/null 2>&1; then
+        lsof -ti "tcp:$1" -sTCP:LISTEN 2>/dev/null | head -1
+    elif [ -n "${WINDIR:-}" ] && command -v netstat >/dev/null 2>&1; then
+        # Git Bash on Windows has no lsof; netstat -ano lists the owning PID.
+        netstat -ano -p tcp 2>/dev/null | tr -d '\r' \
+            | awk -v port=":$1" '$4 == "LISTENING" && substr($2, length($2) - length(port) + 1) == port { print $5; exit }'
+    else
+        return 1
+    fi
 }
 
 fail() { echo "!! $*" >&2; exit 1; }
@@ -84,7 +91,10 @@ if [ "${run_ui}" -eq 1 ]; then
     # and leaves you with an empty collection, which is easy to misread as the
     # config being ignored altogether.
     missing=""
-    collection_paths="$(config_value "${BASEDIR}/conf/gmaf.config" collectionPath)"
+    # conf/gmaf.local.config (git-ignored) overrides the shared defaults key by key.
+    collection_paths="$(config_value "${BASEDIR}/conf/gmaf.local.config" collectionPath)"
+    [ -n "${collection_paths}" ] \
+        || collection_paths="$(config_value "${BASEDIR}/conf/gmaf.config" collectionPath)"
     old_ifs="${IFS}"; IFS=','
     for value in ${collection_paths}; do
         IFS="${old_ifs}"
@@ -144,6 +154,11 @@ cleanup() {
     exec 2>/dev/null
     for pid in "${UI_PID}" "${WEB_PID}"; do
         [ -n "${pid}" ] || continue
+        # Git Bash: java.exe and node.exe are native Windows processes that
+        # MSYS signals do not reach, so end the Windows process tree instead.
+        if [ -r "/proc/${pid}/winpid" ] && command -v taskkill >/dev/null 2>&1; then
+            taskkill //F //T //PID "$(cat "/proc/${pid}/winpid")" >/dev/null 2>&1
+        fi
         kill -TERM "-${pid}" 2>/dev/null || kill -TERM "${pid}" 2>/dev/null
     done
     sleep 1
@@ -164,10 +179,11 @@ if [ "${run_ui}" -eq 1 ]; then
     echo "== GMAF-UI      $(basename "${UI_JAR}")"
     echo "   basedir      ${BASEDIR#"${WORKSPACE_ROOT}"/}  (conf/gmaf.config + data folders)"
     if [ -n "${missing}" ]; then
-        echo "   !! collection folder named in conf/gmaf.config does not exist:"
+        echo "   !! collection folder named in conf/gmaf(.local).config does not exist:"
         printf '%s' "${missing}" | sed 's/^/   /'
         echo "      GMAF logs 'path ... does not exist' and starts with an empty"
-        echo "      collection — point collectionPath at a folder that has assets."
+        echo "      collection — set collectionPath in conf/gmaf.local.config (git-ignored)"
+        echo "      to a folder that has assets."
     fi
     echo "   REST API     http://localhost:${REST_PORT}/gmaf/gmafApi"
     echo "   Swagger UI   http://localhost:${REST_PORT}/swagger-ui/index.html"

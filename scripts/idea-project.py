@@ -26,9 +26,20 @@ REPOS_FILE = Path(os.environ.get("GMAF_MANIFEST", WORKSPACE_ROOT / "repos.txt"))
 REPOS_DIR = Path(os.environ.get("GMAF_REPOS_DIR", WORKSPACE_ROOT / "repos"))
 IDEA_DIR = WORKSPACE_ROOT / ".idea"
 # Checkout folder as IDEA sees it: "repos", or "repos-maintainer" in maintainer mode.
-REPOS_REL = os.path.relpath(REPOS_DIR, WORKSPACE_ROOT)
+# Forward slashes because it goes into $PROJECT_DIR$/... URLs. On Windows a
+# checkout folder on another drive has no relative path; fall back to absolute.
+try:
+    REPOS_REL = Path(os.path.relpath(REPOS_DIR, WORKSPACE_ROOT)).as_posix()
+except ValueError:
+    REPOS_REL = None
 
 MAVEN_KINDS = {"maven", "python-maven"}
+
+
+def repo_url(*parts: str) -> str:
+    """A path under the checkout folder, in the form IDEA's project files use."""
+    base = f"$PROJECT_DIR$/{REPOS_REL}" if REPOS_REL else REPOS_DIR.as_posix()
+    return "/".join([base, *parts])
 
 # The UI is launched from gmaf-mvr, not from its own checkout: Configuration
 # reads conf/gmaf.config relative to the working directory. Mirrors dev.sh.
@@ -72,7 +83,7 @@ def jdk_version() -> str:
 
 def misc_xml(maven_poms, jdk):
     entries = "\n".join(
-        f'        <option value="$PROJECT_DIR$/{p}" />' for p in maven_poms
+        f'        <option value="{p}" />' for p in maven_poms
     )
     return f"""<?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
@@ -92,7 +103,7 @@ def misc_xml(maven_poms, jdk):
 
 def vcs_xml(repo_dirs):
     mappings = "\n".join(
-        f'    <mapping directory="$PROJECT_DIR$/{d}" vcs="Git" />' for d in repo_dirs
+        f'    <mapping directory="{d}" vcs="Git" />' for d in repo_dirs
     )
     return f"""<?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
@@ -109,7 +120,7 @@ def ui_run_config(module_name):
   <configuration default="false" name="GMAF-UI" type="Application" factoryName="Application">
     <option name="MAIN_CLASS_NAME" value="{UI_MAIN_CLASS}" />
     <module name="{module_name}" />
-    <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/{REPOS_REL}/{UI_BASEDIR}" />
+    <option name="WORKING_DIRECTORY" value="{repo_url(UI_BASEDIR)}" />
     <method v="2">
       <option name="Make" enabled="true" />
     </method>
@@ -121,7 +132,7 @@ def ui_run_config(module_name):
 def web_run_config():
     return f"""<component name="ProjectRunConfigurationManager">
   <configuration default="false" name="Web UI (npm start)" type="js.build_tools.npm" nameIsGenerated="false">
-    <package-json value="$PROJECT_DIR$/{REPOS_REL}/{WEB_REPO}/package.json" />
+    <package-json value="{repo_url(WEB_REPO, 'package.json')}" />
     <command value="run" />
     <scripts>
       <script value="start" />
@@ -148,6 +159,8 @@ def write(path: Path, content: str, force: bool, dry_run: bool, written, skipped
 
 
 def main():
+    # A Windows console code page may not have the characters printed below.
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--force", action="store_true", help="overwrite files that already exist")
     parser.add_argument("--dry-run", action="store_true", help="show what would be written")
@@ -159,8 +172,8 @@ def main():
         print("No repositories cloned yet — run 'mise run clone' first.")
         return 1
 
-    maven_poms = [f"{REPOS_REL}/{n}/pom.xml" for n, k, p in cloned if k in MAVEN_KINDS and (p / "pom.xml").is_file()]
-    repo_dirs = [f"{REPOS_REL}/{n}" for n, _k, _p in cloned]
+    maven_poms = [repo_url(n, "pom.xml") for n, k, p in cloned if k in MAVEN_KINDS and (p / "pom.xml").is_file()]
+    repo_dirs = [repo_url(n) for n, _k, _p in cloned]
     jdk = jdk_version()
 
     written, skipped = [], []
@@ -185,7 +198,7 @@ def main():
 
     print(f"Maven projects linked ({len(maven_poms)}):")
     for p in maven_poms:
-        print(f"  {p}")
+        print(f"  {p.replace('$PROJECT_DIR$/', '')}")
     print(f"\nGit roots registered: {len(repo_dirs) + 1} (workspace + {len(repo_dirs)} checkouts)")
 
     if written:
