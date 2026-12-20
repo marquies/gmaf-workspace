@@ -26,6 +26,11 @@ description = "Git pull --ff-only in every cloned repository"
 run = "bash scripts/foreach.sh git pull --ff-only"
 run_windows = "scripts\\bash.cmd scripts/foreach.sh git pull --ff-only"
 
+[tasks.sync]
+description = "Update everything: pull the workspace, clone repos new in the manifest, pull every repo"
+run = "bash scripts/sync.sh"
+run_windows = "scripts\\bash.cmd scripts/sync.sh"
+
 [tasks.status]
 description = "Show git status -sb for every cloned repository"
 run = "bash scripts/foreach.sh git status -sb"
