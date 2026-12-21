@@ -11,10 +11,11 @@ while IFS='|' read -r name url kind branch desc; do
     dest="${REPOS_DIR}/${name}"
     if [ -d "${dest}/.git" ]; then
         echo "== ${name}: already cloned, skipping (run 'mise run sync' to update)"
-        continue
+    else
+        echo "== ${name}: cloning ${url} (${kind})"
+        git clone --origin origin --branch "${branch}" "${url}" "${dest}"
     fi
-    echo "== ${name}: cloning ${url} (${kind})"
-    git clone --origin origin --branch "${branch}" "${url}" "${dest}"
+    exclude_local_state "${dest}"
 done < <(iter_repos)
 
 echo ""
