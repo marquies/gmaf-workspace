@@ -27,3 +27,16 @@ if [ -z "${PYTHON:-}" ]; then
     done
     PYTHON="${PYTHON:-python3}"
 fi
+
+# Keeps local tool state out of a checkout's git status without touching its
+# tracked .gitignore: adds each pattern to .git/info/exclude once.
+LOCAL_STATE_PATTERNS=(".desloppify/")
+exclude_local_state() {
+    local exclude pattern
+    exclude="$(git -C "$1" rev-parse --git-path info/exclude)" || return 0
+    case "${exclude}" in /*|?:*) ;; *) exclude="$1/${exclude}" ;; esac
+    mkdir -p "$(dirname "${exclude}")"
+    for pattern in "${LOCAL_STATE_PATTERNS[@]}"; do
+        grep -qxF "${pattern}" "${exclude}" 2>/dev/null || printf '%s\n' "${pattern}" >> "${exclude}"
+    done
+}

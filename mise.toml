@@ -3,6 +3,10 @@ java = "21"
 maven = "latest"
 node = "lts"
 python = "3.11"    # used by scripts/pom-graph.py and scripts/idea-project.py
+uv = "latest"      # installs the pipx: tools below where pipx is missing
+# code health scanner, see .agents/skills/desloppify/SKILL.md; the skill's
+# shared part comes from this version
+"pipx:desloppify" = "1.0"
 
 # Student mode: the public repos. Maintainers override these in
 # mise.maintainer.toml, loaded on top of this file when MISE_ENV=maintainer.
@@ -10,6 +14,8 @@ python = "3.11"    # used by scripts/pom-graph.py and scripts/idea-project.py
 GMAF_MANIFEST = "{{config_root}}/repos.txt"
 GMAF_REPOS_DIR = "{{config_root}}/repos"
 GMAF_UI_REPO = "gmaf-mvr-ui-public"
+# no scorecard.png at the root of a scanned checkout
+DESLOPPIFY_NO_BADGE = "true"
 
 [tasks.list]
 description = "List all GMAF repositories in the manifest and their clone status"
