@@ -116,11 +116,31 @@ Maven.
 ## Day-to-day commands
 
 ```sh
-mise run sync                       # update everything: workspace, new repos, git pull in each
+mise run sync                       # update everything: workspace, new repos, semester branch, git pull in each
 mise run pull                       # git pull --ff-only in the cloned repos only
 mise run status                     # git status -sb everywhere
 mise run exec -- git log -1 --oneline   # run any command in every cloned repo
 ```
+
+## Semester branches
+
+Students work on a fixed state for a whole semester: `repos.txt` names a
+`semester/<year>-<ws|ss>` branch in every repo, while development continues on `master`
+(`repos.maintainer.txt`). `mise run clone` checks out the semester branch, and `mise run
+sync` moves an existing checkout from `master` or an older semester branch to it. A
+checkout with uncommitted changes is not moved, and a student's own branch is left alone.
+
+- A fix students need lands on `master` first, then reaches the semester branch through a
+  pull request with `git cherry-pick -x <commit>`. Semester branches take no other
+  changes and no force pushes.
+- The private repos have no semester branches. A fix there reaches the `-public` twin's
+  `master` as usual and is cherry-picked from there.
+- The Maven repos pin released versions of each other, so a semester branch keeps building
+  against the same artifacts. A fix in a dependency that students need is released from
+  that repo's semester branch as a patch version, and the pin moves in the same pull
+  request.
+- A new semester starts with a `semester/...` branch cut from `master` in every repo listed
+  in `repos.txt` and the new name in its branch column.
 
 ## IntelliJ IDEA
 
