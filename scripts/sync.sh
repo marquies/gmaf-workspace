@@ -2,7 +2,8 @@
 # Brings everything up to date in one go:
 #   1. git pull --ff-only in the workspace itself (new tasks, new repos.txt entries)
 #   2. clone any repo the manifest lists that is not cloned yet
-#   3. git pull --ff-only in every cloned repo
+#   3. update every cloned repo (update-repos.sh): move it to the manifest's
+#      semester branch where that applies, then git pull --ff-only
 # Keeps going when one repo fails and exits 1 at the end if any did.
 set -uo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -25,7 +26,7 @@ main() {
     bash "${SCRIPT_DIR}/clone-all.sh" || status=1
 
     echo ""
-    bash "${SCRIPT_DIR}/foreach.sh" git pull --ff-only || status=1
+    bash "${SCRIPT_DIR}/update-repos.sh" || status=1
 
     echo ""
     if [ "${status}" -eq 0 ]; then

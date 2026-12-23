@@ -1,10 +1,10 @@
 # GMAF repository manifest
 # format: name|git_url|kind|default_branch|description
 # kind: maven | node | cmake | python-maven
-GMAF|https://github.com/marquies/GMAF.git|maven|master|Generic Multimedia Analysis Framework core (MMFG model)
-gmaf-mvr|https://github.com/marquies/gmaf-mvr.git|maven|master|GMAF-MVR core (Metaverse Video Recording pipeline)
-gmaf-mvr-api|https://github.com/marquies/gmaf-mvr-api.git|maven|master|GMAF-MVR REST API
-gmaf-mvr-semantics-public|https://github.com/marquies/gmaf-mvr-semantics-public.git|maven|master|GMAF-MVR semantics/explainability module
-gmaf-mvr-service-public|https://github.com/marquies/gmaf-mvr-service-public.git|maven|master|GMAF-MVR service layer
-gmaf-mvr-ui-public|https://github.com/marquies/gmaf-mvr-ui-public.git|maven|master|GMAF-MVR UI backend
-gmaf-mvr-webui-prototype|https://github.com/marquies/gmaf-mvr-webui-prototype.git|node|master|GMAF-MVR React web UI prototype
+GMAF|https://github.com/marquies/GMAF.git|maven|semester/2026-ws|Generic Multimedia Analysis Framework core (MMFG model)
+gmaf-mvr|https://github.com/marquies/gmaf-mvr.git|maven|semester/2026-ws|GMAF-MVR core (Metaverse Video Recording pipeline)
+gmaf-mvr-api|https://github.com/marquies/gmaf-mvr-api.git|maven|semester/2026-ws|GMAF-MVR REST API
+gmaf-mvr-semantics-public|https://github.com/marquies/gmaf-mvr-semantics-public.git|maven|semester/2026-ws|GMAF-MVR semantics/explainability module
+gmaf-mvr-service-public|https://github.com/marquies/gmaf-mvr-service-public.git|maven|semester/2026-ws|GMAF-MVR service layer
+gmaf-mvr-ui-public|https://github.com/marquies/gmaf-mvr-ui-public.git|maven|semester/2026-ws|GMAF-MVR UI backend
+gmaf-mvr-webui-prototype|https://github.com/marquies/gmaf-mvr-webui-prototype.git|node|semester/2026-ws|GMAF-MVR React web UI prototype
